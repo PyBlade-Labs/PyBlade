@@ -171,6 +171,11 @@ class SafeEvaluator:
                     except TypeError:
                         return value
 
+                # A method a template may not call, named like a filter, as the date()
+                # of a datetime is: the filter is what is meant
+                if self._filters.has(attr_name):
+                    return self._filters.get(attr_name)(owner)
+
             return value
 
         # ----------------------------
@@ -196,6 +201,10 @@ class SafeEvaluator:
                     if callable(method):
                         if self._is_safe_method(owner, attr_name):
                             return method(*args, **kwargs)
+                        # Not a method a template may call, but named like a filter, as the
+                        # date() of a datetime is: the filter is what is meant
+                        if self._filters.has(attr_name):
+                            return self._filters.get(attr_name)(owner, *args, **kwargs)
                         raise PermissionError(f"Calling method '{attr_name}' is not allowed in templates")
 
                 # Fallback to filter

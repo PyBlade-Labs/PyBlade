@@ -16,6 +16,15 @@ class SafeContent:
         return str(self)
 
 
+class SafeString(str, SafeContent):
+    """Text that is HTML already: displayed as it is, whatever the braces around it.
+
+    It is what the `safe` and `escape` filters hand back, and what the filters
+    that produce markup (`linebreaks`, `urlize`) do. Any other operation on it
+    gives a plain string again, which is data and is escaped.
+    """
+
+
 class LazyValue:
     """A value that is worked out the first time a template reads it, and not before.
 
