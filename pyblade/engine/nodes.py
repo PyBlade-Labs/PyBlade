@@ -914,6 +914,50 @@ class AttributeValue(Node):
         return "".join(node.render(context) for node in self.nodes)
 
 
+class IconNode(Node):
+    """An icon, written <pb-icon:house /> or <pb-i:house />, rendered as inline SVG.
+
+    An icon whose name and attributes are all written in the template is drawn
+    once, when the template is parsed, and `markup` holds it: rendering it reads
+    nothing. Only :name, :color and :size are read from the context, and an
+    icon written with one of them is drawn when it is rendered.
+
+    A name read from the context may come from anywhere, a database included:
+    one there is no icon for leaves a comment saying so rather than failing the
+    page, and is escaped in it.
+    """
+
+    def __init__(self, name=None, attributes=None, bound=None, markup=None, line=None, column=None):
+        super().__init__(line, column)
+        self.name = name
+        self.attributes = attributes or {}
+        self.bound = bound or {}
+        self.markup = markup
+
+    def __repr__(self):
+        return f"IconNode(name={self.name!r}, bound={self.bound!r})"
+
+    def render(self, context):
+        if self.markup is not None:
+            return self.markup
+
+        from pyblade import icons
+
+        try:
+            values = {attribute: self.eval(expression, context) for attribute, expression in self.bound.items()}
+        except Exception as exc:
+            self._raise(exc)
+
+        name = values.pop("name", self.name)
+        attributes = {**self.attributes, **{key: value for key, value in values.items() if value is not None}}
+
+        svg = icons.render_icon(name, attributes)
+        if svg is None:
+            return f"<!-- pb-icon: no icon is named '{html_escape(str(name), quote=False)}' -->"
+
+        return svg
+
+
 class ComponentNode(Node):
     """Represents a component invocation.
 

@@ -99,8 +99,14 @@ class BaseCommand:
     def config(self):
         """Used to define command arguments and options"""
 
-    def add_argument(self, name: str, required: bool = True, default: str | int | bool = None):
-        self.arguments.append({"name": name, "required": required, "default": default})
+    def add_argument(self, name: str, required: bool = True, default: str | int | bool = None, nargs: int = None):
+        """Declare an argument. `nargs=-1` takes as many values as are given, handed over as a tuple."""
+        argument = {"name": name, "required": required, "default": default}
+
+        if nargs is not None:
+            argument["nargs"] = nargs
+
+        self.arguments.append(argument)
 
     def add_option(
         self,

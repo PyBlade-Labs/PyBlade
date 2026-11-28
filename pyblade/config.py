@@ -41,6 +41,7 @@ DEFAULTS = {
         "templates": "templates",
         "components": "components",
         "commands": "management/commands",
+        "icons": "templates/icons",
     },
     "live_components": {
         "flat": False,
@@ -72,6 +73,7 @@ PATH_KEYS = frozenset(
         "paths.templates",
         "paths.components",
         "paths.commands",
+        "paths.icons",
         "paths.root",
         "paths.stubs",
         "i18n.directory",

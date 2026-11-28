@@ -23,6 +23,7 @@ DEFAULT_COMMANDS = {
     "Project commands": ["init", "dev", "deploy"],
     "PyBlade commands": [
         "docs",
+        "icons_publish",
         # "login",
         # "logout",
         "make_command",

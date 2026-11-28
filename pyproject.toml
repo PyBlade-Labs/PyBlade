@@ -3,8 +3,10 @@ name = "PyBlade"
 version = "0.3.1"
 description = "PyBlade is a lightweight, reactive template engine for Python. It brings reusable UI components and server-driven interactivity to your web apps using Python and HTML, without requiring a frontend framework."
 authors = [{ name = "Antares Mugisho", email = "hi@antaresmugisho.com" }]
-license = "BSD-3-Clause"
-license-files = ["LICENSE"]
+# PyBlade is BSD-3-Clause; the Lucide icons it ships with are ISC, and those
+# Lucide took from Feather are MIT (see pyblade/icons/LICENSE-LUCIDE)
+license = "BSD-3-Clause AND ISC AND MIT"
+license-files = ["LICENSE", "pyblade/icons/LICENSE-LUCIDE"]
 readme = "README.md"
 requires-python = ">=3.11"
 keywords = ["python", "templates", "engine", "django", "spa", "ssr", "cli"]

@@ -29,6 +29,7 @@ from .nodes import (
     GetMediaPrefixNode,
     GetStaticPrefixNode,
     GuestNode,
+    IconNode,
     IfChangedNode,
     IfNode,
     IncludeNode,
@@ -1183,6 +1184,10 @@ class Parser:
                 column=token.column,
             )
 
+        # <pb-icon:house /> and <pb-i:house /> are icons, never components
+        if tag_name.split(":", 1)[0] in self._icon_tags:
+            return self._parse_pb_icon(tag_name, tag_value, token, paired)
+
         attributes = self._parse_pb_attributes(tag_value, token)
 
         # The content of a paired tag is parsed, so that the component is handed
@@ -1200,6 +1205,104 @@ class Parser:
             line=token.line,
             column=token.column,
         )
+
+    #: The tags an icon is written with
+    _icon_tags = ("icon", "i")
+
+    #: What an icon may read from the context; everything else is written as it is
+    _icon_bindable = ("name", "color", "size")
+
+    def _parse_pb_icon(self, tag_name, tag_value, token, paired):
+        """Parses <pb-icon:house />, <pb-icon name="house" /> or <pb-icon :name="..." /> into an IconNode.
+
+        A value is the text it is written with, quoted or not, and an attribute
+        without one is written without one. Only :name, :color and :size are
+        expressions, read when the template is rendered.
+        """
+        from pyblade import icons
+
+        def refuse(message, help=None):
+            raise DirectiveParsingError(message, line=token.line, column=token.column, help=help)
+
+        tag = f"<pb-{tag_name.split(':', 1)[0]}>"
+
+        # An icon draws itself: there is nothing for it to hold
+        if paired:
+            body = self._parse_pb_body(tag_name, token)
+            if any(not (isinstance(node, TextNode) and not node.content.strip()) for node in body):
+                refuse(
+                    f"An icon holds nothing: {tag} cannot have content.",
+                    help="Write it self-closing, as in <pb-icon:house />.",
+                )
+
+        match = re.match(r"<pb-[a-zA-Z0-9_.:-]+\s*(.*)>", tag_value, re.DOTALL)
+        written = match.group(1).strip().rstrip("/") if match else ""
+
+        attributes, bound = {}, {}
+
+        for attribute in self._attribute_pattern.finditer(written.strip()):
+            name = attribute.group("name")
+            double, single, unquoted = attribute.group("double", "single", "unquoted")
+            value = next((part for part in (double, single, unquoted) if part is not None), None)
+
+            if attribute.group("append"):
+                refuse(f"An icon has no '{name}' to add to: write {name}=\"...\" on {tag}.")
+
+            if attribute.group("bind"):
+                if name not in self._icon_bindable:
+                    refuse(
+                        f"':{name}' cannot be read from the context on an icon.",
+                        help=(
+                            f"Only :name, :color and :size are. "
+                            f'Give {name} the value it is to have, as in {name}="...".'
+                        ),
+                    )
+
+                if value is None or not value.strip():
+                    refuse(
+                        f"The bound attribute ':{name}' has no value.",
+                        help='Give it an expression, as in :name="item.icon".',
+                    )
+
+                bound[name] = value
+                continue
+
+            if value is not None and ("{{" in value or "{!!" in value):
+                refuse(
+                    f"The '{name}' of an icon is written as it is, not as a template.",
+                    help=f'Read it from the context with :{name}="..." (:name, :color and :size only).',
+                )
+
+            attributes[name] = True if value is None else value
+
+        name = tag_name.split(":", 1)[1] if ":" in tag_name else attributes.pop("name", None)
+
+        if ":" in tag_name and ("name" in attributes or "name" in bound):
+            refuse(f"The icon <pb-{tag_name}> is named twice.", help="Name it after the colon or with name=, not both.")
+
+        if "name" in bound:
+            return IconNode(None, attributes, bound, line=token.line, column=token.column)
+
+        if not name or name is True:
+            refuse(
+                f"An icon needs a name: {tag} says which one to draw.",
+                help='Write <pb-icon:house />, <pb-icon name="house" /> or <pb-icon :name="item.icon" />.',
+            )
+
+        if not icons.exists(name):
+            close = icons.suggest(name)
+            refuse(
+                f"There is no icon named '{name}'.",
+                help=(f"Did you mean {' or '.join(repr(found) for found in close)}? " if close else "")
+                + "The Lucide icons are listed at https://lucide.dev/icons, "
+                + f"and an icon of your own goes in {icons.folder()}/{name}.svg.",
+            )
+
+        # Everything is known now: the icon is drawn once, here, and never again
+        if not bound:
+            return IconNode(name, markup=icons.render_icon(name, attributes), line=token.line, column=token.column)
+
+        return IconNode(name, attributes, bound, line=token.line, column=token.column)
 
     def _pb_tag_name(self, tag_value):
         """Extracts the name of a pb- tag, without its 'pb-' prefix."""
