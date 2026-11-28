@@ -14,6 +14,19 @@ import { pbFor, runComponentScripts } from './script.js';
  */
 const RETRIES_WHEN_THROTTLED = 3;
 
+/**
+ * Add the properties a `$set` sets to another's, a newer value of one it
+ * already sets taking the place of the older.
+ */
+function mergeParams(payload, params = []) {
+    for (let i = 0; i < params.length; i += 2) {
+        const at = payload.params.findIndex((name, index) => index % 2 === 0 && name === params[i]);
+
+        if (at === -1) payload.params.push(params[i], params[i + 1]);
+        else payload.params[at + 1] = params[i + 1];
+    }
+}
+
 export class Component {
     constructor(id, element, snapshot, store) {
         this.id = id;
@@ -49,6 +62,10 @@ export class Component {
         // What is waiting to be asked of the server, so that one request goes
         // out at a time and each carries what the last answer brought back
         this._queue = null;
+
+        // The `$set` last in the queue, still waiting to go, which a newer
+        // value joins rather than queueing behind it
+        this._waitingSet = null;
 
         // The dirty properties as they were last told, so that they are only
         // told again when they have actually changed
@@ -101,11 +118,30 @@ export class Component {
 
         this.pendingUpdateTimer = setTimeout(async () => {
             if (this.pendingUpdates) {
-                const updates = Object.entries(this.pendingUpdates).flat();
+                const updates = Object.entries(this.unheardOf(this.pendingUpdates)).flat();
                 this.pendingUpdates = null;
-                await this.sendRequest({ action: "$set", params: updates });
+
+                if (updates.length > 0) await this.sendRequest({ action: "$set", params: updates });
             }
         }, delay);
+    }
+
+    /**
+     * What of the given values the server does not hold already.
+     *
+     * A field typed into and put back before it sent anything would otherwise
+     * cost a request, and a rendering, to be told what the page already shows.
+     * Only known with nothing on its way: an answer still to come may change
+     * what the server holds.
+     */
+    unheardOf(values) {
+        if (this._queue) return values;
+
+        const state = this.getState();
+
+        return Object.fromEntries(
+            Object.entries(values).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(state[name]))
+        );
     }
 
     /**
@@ -120,6 +156,17 @@ export class Component {
      * the state it carries is the state that answer brought back.
      */
     sendRequest(payload) {
+        // Values set while a request is waiting its turn go with that request
+        // rather than in one more behind it. Typing into a pb:model.live field
+        // faster than the server answers then costs one request in flight and
+        // one waiting, however fast the typing, and the one waiting carries
+        // the newest of everything. Only while nothing was queued after it: a
+        // value is never moved ahead of an action asked for before it.
+        if (payload.action === '$set' && this._waitingSet) {
+            mergeParams(this._waitingSet.payload, payload.params);
+            return this._waitingSet.sending;
+        }
+
         const waitingOn = this._queue;
 
         // Whoever is last in the queue holds it until they have been answered
@@ -127,11 +174,21 @@ export class Component {
         const place = new Promise((resolve) => { answered = resolve; });
         this._queue = place;
 
+        // Its own copy, since what it sets may yet be added to
+        if (payload.action === '$set') payload = { ...payload, params: [...(payload.params || [])] };
+
         // With nothing in flight there is nothing to wait for, and a request
         // held back even a tick is an interaction that felt slower than it was
         const sending = waitingOn
-            ? waitingOn.then(() => this._send(payload))
+            ? waitingOn.then(() => {
+                // Its turn has come: what it sets is final from here on
+                if (this._waitingSet?.payload === payload) this._waitingSet = null;
+                return this._send(payload);
+            })
             : this._send(payload);
+
+        // Whatever is queued now is last, and the only one a value may join
+        this._waitingSet = waitingOn && payload.action === '$set' ? { payload, sending } : null;
 
         const done = () => {
             // Nobody queued behind us, so the queue is empty again

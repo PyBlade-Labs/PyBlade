@@ -22,7 +22,7 @@ from pyblade.engine.renderer import error_page
 
 from .registry import ComponentNotFound, registry
 from .security import verify_snapshot
-from .throttle import stream_slots, throttled
+from .throttle import TooManyRequests, hit, option, refusal, stream_slots, throttled
 from .uploads import (
     REFERENCE_PREFIX,
     MultipleFileField,
@@ -345,7 +345,10 @@ def streamed_response(ComponentClass, state, action, params=None, **kwargs):
         # code any more: it is the last line, with the page where there is one
         error = outcome["error"]
 
-        if in_development():
+        if isinstance(error, TooManyRequests):
+            # Asking too often is no mistake of the code's, to be shown its page
+            answer = {"error": str(error)}
+        elif in_development():
             answer = gone_wrong(error)
         elif isinstance(error, PermissionError):
             # A refusal is said out loud, as the 403 of an ordinary action is
@@ -378,6 +381,14 @@ def update_component(request: HttpRequest) -> JsonResponse:
     snapshot = payload.get("snapshot", {})
     action = payload.get("action")
     params = payload.get("params", [])
+
+    # Setting properties is what a field typed into asks for, and is counted
+    # again on its own: however fast the typing, it uses up only so much of
+    # what the client may ask for, and the rest is left for its buttons
+    if action == "$set" and option("enabled"):
+        wait = hit("updates", request)
+        if wait is not None:
+            return refusal(wait)
 
     # The components the page says it holds. Only ever used to leave one where
     # it is, so a client saying anything else only shortchanges itself.
@@ -457,6 +468,9 @@ def update_component(request: HttpRequest) -> JsonResponse:
             errors=errors,
             mount=mount,
         )
+    except TooManyRequests as err:
+        # A component's own @rate_limit, refused the way the endpoint refuses
+        return refusal(err.retry_after)
     except PermissionError as err:
         return JsonResponse({"error": str(err)}, status=403)
     except Exception as err:

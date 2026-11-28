@@ -20,7 +20,14 @@ switched off there:
 
     [live.throttle]
     actions = "120/minute"
+    updates = "90/minute"
     uploads = "20/minute"
+
+`updates` counts the requests that only set properties -- a pb:model.live field
+being typed into -- on top of `actions`, which counts them with everything else.
+Typing then uses up at most that much of what a client may ask for, and the
+rest is left for its buttons. A component that is costly to answer says so for
+itself, with @rate_limit.
 
 The counts are kept in Django's cache. The default one lives in the memory of
 each process, so a project run on several workers counts per worker until it is
@@ -102,7 +109,30 @@ def client_of(request):
     return f"ip:{request.META.get('REMOTE_ADDR', 'unknown')}"
 
 
-def hit(scope, request):
+class TooManyRequests(Exception):
+    """A client asked for something more often than it may.
+
+    Raised where the limit is known only once the request has been read -- a
+    component's own @rate_limit -- and answered as the endpoint's own refusal
+    is: 429, with how long to wait.
+    """
+
+    def __init__(self, retry_after, message="Too many requests. Wait a moment before trying again."):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def refusal(wait):
+    """The answer to a client asking too often, which PyBlade's own client waits out."""
+    from django.http import JsonResponse
+
+    response = JsonResponse({"error": "Too many requests. Wait a moment before trying again."}, status=429)
+    response["Retry-After"] = str(wait)
+
+    return response
+
+
+def hit(scope, request, rate=None):
     """Count a request, and answer whether it is one too many.
 
     Answers how many seconds to wait before asking again, or None if the request
@@ -110,10 +140,13 @@ def hit(scope, request):
     window: simple, the same on every cache there is, and a client right at the
     edge of one stretch gets at most twice the rate for a moment -- which is not
     what this is here to stop.
+
+    The rate is the project's for that scope, unless one is given: a component
+    says its own for an action or a property.
     """
     from django.core.cache import cache
 
-    limit, period = parse_rate(option(scope))
+    limit, period = parse_rate(rate or option(scope))
 
     now = _now()
     stretch = int(now // period)
@@ -175,12 +208,7 @@ def throttled(scope, check_size=True):
 
             wait = hit(scope, request)
             if wait is not None:
-                response = JsonResponse(
-                    {"error": "Too many requests. Wait a moment before trying again."},
-                    status=429,
-                )
-                response["Retry-After"] = str(wait)
-                return response
+                return refusal(wait)
 
             return view(request, *args, **kwargs)
 

@@ -49,6 +49,7 @@ DEFAULTS = {
         "throttle": {
             "enabled": True,
             "actions": "120/minute",
+            "updates": "90/minute",
             "uploads": "20/minute",
             "max_body": "1mb",
             "max_streams": 16,

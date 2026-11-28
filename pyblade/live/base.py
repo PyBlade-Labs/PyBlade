@@ -674,6 +674,48 @@ class LiveComponent:
 
         return names
 
+    @classmethod
+    def _property_rate_limits(cls):
+        """How often the page may set each property, as @rate_limit names them."""
+        limits = {}
+
+        # From the base class down, so that a subclass says the last word
+        for klass in reversed(cls.__mro__):
+            limits |= vars(klass).get("_rate_limits", {})
+
+        return limits
+
+    def _check_rate_limit(self, kind: str, name: str, rate):
+        """Refuse a client asking for an action, or setting a property, more often than it may.
+
+        Counted per client the way the endpoint counts them, and per component,
+        action and property, so that one limit never uses up another. Without a
+        request there is no client to count, as when a test calls a component.
+        """
+        from .throttle import TooManyRequests, hit, option
+
+        if rate is None or self._request is None or not option("enabled"):
+            return
+
+        cls = type(self)
+        wait = hit(f"rate:{cls.__module__}.{cls.__qualname__}:{kind}:{name}", self._request, rate=rate)
+
+        if wait is not None:
+            raise TooManyRequests(wait)
+
+    def _check_action_rate(self, method_name: str):
+        """Refuse an action called more often than its @rate_limit allows."""
+        method = self._own_attributes().get(method_name)
+
+        self._check_rate_limit("action", method_name, getattr(method, "pb_rate_limit", None))
+
+    def _check_property_rates(self, names):
+        """Refuse the page setting a property more often than the component's @rate_limit allows."""
+        limits = self._property_rate_limits()
+
+        for name in names:
+            self._check_rate_limit("property", name, limits.get(name))
+
     def _check_settable_from_client(self, name: str):
         """Refuse a name the page may not set.
 
@@ -991,6 +1033,7 @@ class LiveComponent:
             raise NameError(f"The {type(self).__name__} component does not listen for the '{event_name}' event.")
 
         self._confirm_action(method_name, confirmed)
+        self._check_action_rate(method_name)
 
         method = getattr(self, method_name)
 
@@ -1238,6 +1281,8 @@ class LiveComponent:
             for name in updates:
                 instance._check_settable_from_client(name)
 
+            instance._check_property_rates(updates)
+
             for name, value in updates.items():
                 instance._set_property(name, cls._from_state(value))
 
@@ -1250,8 +1295,17 @@ class LiveComponent:
 
         # 5. If the action consists on updating a property (e.g., pb:model)
         elif action_name == "$set":
-            instance._check_settable_from_client(action_args[0])
-            instance._set_property(action_args[0], cls._from_state(action_args[1]))
+            # As many properties as were typed into while the last answer was
+            # on its way, in pairs: all checked before any is set, as above
+            pairs = list(zip(action_args[0::2], action_args[1::2]))
+
+            for name, _ in pairs:
+                instance._check_settable_from_client(name)
+
+            instance._check_property_rates(dict(pairs))
+
+            for name, value in pairs:
+                instance._set_property(name, cls._from_state(value))
 
         # 6. An event another component emitted, come back to be handled here
         elif action_name == "$event":
@@ -1274,6 +1328,7 @@ class LiveComponent:
                 raise NameError(f"Method '{action_name}' is not defined")
 
             instance._confirm_action(action_name, confirmed)
+            instance._check_action_rate(action_name)
 
             action = methods[action_name]
 

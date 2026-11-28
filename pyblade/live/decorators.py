@@ -121,6 +121,63 @@ def lock(*names: str):
     return decorator
 
 
+def rate_limit(rate: str, *names: str):
+    """Say how often one client may call an action, or set properties.
+
+        @rate_limit("5/minute")
+        def send_invitation(self): ...
+
+        @rate_limit("30/minute", "query")
+        class DirectiveSearch(LiveComponent):
+            query = ""
+
+    The throttle on the live endpoint counts every request alike, whatever it
+    costs. What an action costs, an email sent or a search run, is only known
+    to the component, and so is what a property costs whose every change
+    renders the results again. A client asking for one more often than this is
+    refused with how long to wait, before the action runs or the property is
+    set, and PyBlade's own client waits that long and asks again.
+
+    On an action it counts the calls, from a button or from an event. On a
+    component it counts the requests setting the properties it names, as
+    pb:model sends them; the component setting one itself is not counted.
+    Each client is counted on its own, as the endpoint counts them.
+    """
+    from .throttle import parse_rate
+
+    # A rate that cannot be read is an error now rather than on the first request
+    parse_rate(rate)
+
+    def decorator(target):
+        if not isinstance(target, type):
+            if names:
+                raise TypeError(
+                    "@rate_limit names properties only on a component. On an action, write @rate_limit(rate) alone."
+                )
+
+            target.pb_rate_limit = rate
+            return target
+
+        if not names:
+            raise TypeError("@rate_limit on a component names the properties it limits: @rate_limit(rate, 'query').")
+
+        for name in names:
+            declared = hasattr(target, name) or any(name in inspect.get_annotations(klass) for klass in target.__mro__)
+
+            if not declared:
+                raise AttributeError(
+                    f"'{name}' is not a property of the {target.__name__} component and cannot be rate limited. "
+                    f"Declare it on the component, as in `{name}: str` or `{name} = ''`."
+                )
+
+        # Added to rather than replaced, so that stacked decorators add up
+        target._rate_limits = {**vars(target).get("_rate_limits", {}), **dict.fromkeys(names, rate)}
+
+        return target
+
+    return decorator
+
+
 def layout(layout_name: str):
     """Name the layout a component renders inside when it is a page of its own.
 

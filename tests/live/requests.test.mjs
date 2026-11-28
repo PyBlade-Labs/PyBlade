@@ -399,3 +399,81 @@ test('an ordinary refusal asks nothing of the kind', async () => {
     assert.equal(heard[0].detail.throttled, false);
     assert.equal(component.quietFor(), 0);
 });
+
+// Typing faster than the server answers
+// ---------------------------------------------------------------------------
+
+test('what is typed while an answer is on its way goes in one request', async () => {
+    const { component, asked } = setUp();
+
+    const first = component.sendRequest({ action: '$set', params: ['title', 'a'] });
+    component.sendRequest({ action: '$set', params: ['title', 'ab'] });
+    component.sendRequest({ action: '$set', params: ['title', 'abc'] });
+
+    answering[0].resolve(answer({ title: 'a' }));
+    await first;
+    await settle();
+
+    // Not one request per keystroke piling up behind a slow server: the one
+    // waiting takes the newer value, and nothing else is queued
+    assert.equal(asked().length, 2);
+    assert.deepEqual(asked()[1].params, ['title', 'abc']);
+});
+
+test('each property waiting keeps its own newest value', async () => {
+    const { component, asked } = setUp();
+
+    const first = component.sendRequest({ action: '$set', params: ['title', 'a'] });
+    component.sendRequest({ action: '$set', params: ['title', 'Hello'] });
+    component.sendRequest({ action: '$set', params: ['body', 'Words'] });
+
+    answering[0].resolve(answer({ title: 'a', body: '' }));
+    await first;
+    await settle();
+
+    assert.equal(asked().length, 2);
+    assert.deepEqual(asked()[1].params, ['title', 'Hello', 'body', 'Words']);
+});
+
+test('a value is never moved ahead of an action asked for before it', async () => {
+    const { component, asked } = setUp();
+
+    component.sendRequest({ action: '$set', params: ['title', 'a'] });
+    component.sendRequest({ action: '$set', params: ['title', 'b'] });
+    component.sendRequest({ action: 'save', params: [] });
+    component.sendRequest({ action: '$set', params: ['title', 'c'] });
+
+    for (let i = 0; i < 4; i++) {
+        await settle();
+        answering[i]?.resolve(answer({ title: '' }));
+        await settle();
+    }
+
+    assert.deepEqual(asked().map(request => [request.action, request.params]), [
+        ['$set', ['title', 'a']],
+        ['$set', ['title', 'b']],
+        ['save', []],
+        ['$set', ['title', 'c']],
+    ]);
+});
+
+test('a value the server already holds is not sent again', async () => {
+    const { component, asked } = setUp();
+
+    // Typed and rubbed out again before the field sent anything
+    component.setProperties(['title', ''], 0);
+    await settle();
+    await settle();
+
+    assert.equal(asked().length, 0);
+});
+
+test('a value it does not hold is', async () => {
+    const { component, asked } = setUp();
+
+    component.setProperties(['title', 'New'], 0);
+    await settle();
+    await settle();
+
+    assert.deepEqual(asked().map(request => request.params), [['title', 'New']]);
+});
