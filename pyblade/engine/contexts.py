@@ -122,7 +122,13 @@ class AttributesContext(SafeContent):
 
     Displaying it spreads them over the component's root element, which is
     markup, not data, hence the SafeContent.
+
+    A component reads and shapes it from its template, as in
+    class="btn {{ attributes.get('class') }}"{{ attributes.exclude('class') }}:
+    these are the methods a template may call on it.
     """
+
+    pb_safe_methods = frozenset({"get", "has", "has_any", "exclude", "only", "merge"})
 
     def __init__(self, props: dict, attributes: dict, context: dict):
         self._props = props

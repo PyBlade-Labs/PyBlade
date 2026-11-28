@@ -337,6 +337,48 @@ class TestComponentProps(ComponentTestCase):
 
         self.assertEqual(result, '<div class="error" id="main">Body</div>')
 
+    def test_a_component_adds_the_class_it_is_given_to_its_own(self):
+        self._component(
+            "button",
+            '@props({"variant": "solid"})'
+            "<button class=\"btn btn-{{ variant }} {{ attributes.get('class') }}\""
+            "{{ attributes.exclude('class') }}>Go</button>",
+        )
+
+        result = self._render('<pb-button variant="ghost" class="w-full" id="go" disabled />')
+
+        self.assertEqual(result, '<button class="btn btn-ghost w-full" id="go" disabled>Go</button>')
+
+    def test_the_attributes_bag_can_be_narrowed_from_a_template(self):
+        self._component(
+            "field",
+            "<label{{ attributes.only('for') }}><input{{ attributes.exclude('for') }}></label>",
+        )
+
+        result = self._render('<pb-field for="email" name="email" />')
+
+        self.assertEqual(result, '<label for="email"><input name="email"></label>')
+
+    def test_a_template_can_ask_the_attributes_bag_what_it_holds(self):
+        self._component(
+            "box",
+            "<div>@if(attributes.has('id'))id @endif@if(attributes.has_any('a', 'b'))any @endif"
+            "{{ attributes.get('title', 'untitled') }}</div>",
+        )
+
+        self.assertEqual(self._render('<pb-box id="x" b="1" />'), "<div>id any untitled</div>")
+
+    def test_a_template_can_merge_classes_into_the_attributes_bag(self):
+        self._component("card", "<div{{ attributes.merge({'class': 'card'}) }}>Body</div>")
+
+        self.assertEqual(self._render('<pb-card class="p-4" />'), '<div class="card p-4">Body</div>')
+
+    def test_other_methods_of_the_attributes_bag_stay_out_of_reach(self):
+        self._component("card", "<div>{{ attributes.declare({}) }}</div>")
+
+        with self.assertRaises(TemplateRenderError):
+            self._render("<pb-card />")
+
     def test_props_directive_outputs_nothing_of_its_own(self):
         self._component("alert", '@props({"type": "info"})<div>{{ type }}</div>')
 
