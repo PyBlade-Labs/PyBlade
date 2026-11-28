@@ -364,3 +364,99 @@ test('unless it says how long to wait', () => {
 
     assert.equal(component.sent[0].delay, 500);
 });
+
+// What an update leaves in a bound field
+// ---------------------------------------------------------------------------
+
+import { morphCallbacks } from '../../pyblade/live/static/src/morph.js';
+
+/**
+ * Whether morphing may change the given attribute of an element, which is also
+ * whether it may change the value or the tick the element holds on the page.
+ */
+const morphMayChange = (attribute, el) => morphCallbacks().beforeAttributeUpdated(attribute, el, 'remove');
+
+test('an update does not empty a bound field the server rendered without a value', () => {
+    // The markup of a component has no value for its fields: what the field
+    // holds is the binding's to say, and morphing would otherwise empty it.
+    const field = new FakeField({ 'pb:model.live.debounce.150ms': 'query' }, { value: 'typed' });
+    field.nodeType = 1;
+
+    assert.equal(morphMayChange('value', field), false);
+});
+
+test('nor untick a bound checkbox', () => {
+    const box = new FakeField({ type: 'checkbox', 'pb:model': 'agreed' }, { checked: true });
+    box.nodeType = 1;
+
+    assert.equal(morphMayChange('checked', box), false);
+});
+
+test('nor unselect an option of a bound select', () => {
+    const select = new FakeField({ tag: 'select', 'pb:model': 'country' });
+    select.nodeType = 1;
+    const option = new FakeField({ tag: 'option' });
+    option.nodeType = 1;
+    option.closest = (selector) => (selector === 'select' ? select : null);
+
+    assert.equal(morphMayChange('selected', option), false);
+});
+
+test('the other attributes of a bound field are still brought up to date', () => {
+    const field = new FakeField({ 'pb:model': 'query' });
+    field.nodeType = 1;
+
+    assert.equal(morphMayChange('class', field), true);
+});
+
+test('a field nothing is bound to takes the value of the new markup', () => {
+    const field = new FakeField({ name: 'query' });
+    field.nodeType = 1;
+
+    assert.equal(morphMayChange('value', field), true);
+});
+
+/** A component that hands back what it is told to call on every answer. */
+function answering(state = {}) {
+    return {
+        ...recorder(state),
+        formState: { values: { ...state }, touchedFields: new Set() },
+        onStateChange(callback) { this.answered = callback; },
+    };
+}
+
+/** A field the reader is in. */
+function focused(attributes = {}, properties = {}) {
+    const field = new FakeField(attributes, properties);
+    field.ownerDocument.activeElement = field;
+
+    return field;
+}
+
+test('a field the reader is in keeps what they typed since the request went', () => {
+    const component = answering({ query: '' });
+    const field = focused({}, { value: '' });
+    bindModel(field, component, Modifiers.from('pb:model.live'));
+
+    field.value = 'abc';
+    component.formState.values.query = 'abc';
+    component.formState.touchedFields.add('query');
+    component.answered();
+
+    assert.equal(field.value, 'abc');
+});
+
+test('a field the reader is in shows what the server answered once it has taken the typing', () => {
+    // Saved and reset() by the action while the cursor is still in the field
+    const component = answering({ body: '' });
+    const field = focused({}, { value: '' });
+    Directives.handlers.model({
+        el: field, expression: 'body', component, modifiers: Modifiers.from('pb:model'), signal: undefined,
+    });
+
+    field.value = 'Hello';
+    component.formState.values.body = '';
+    component.answered();
+
+    assert.equal(field.value, '');
+});

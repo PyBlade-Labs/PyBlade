@@ -435,10 +435,15 @@ export const Directives = {
 
             if (onBlur) el.addEventListener('blur', typed(true), { signal });
 
-            // An answer says what the property holds now; a field being typed
-            // into is left alone, its own value being the newer of the two
+            // An answer says what the property holds now; a field typed into
+            // since the request went is left alone, its own value being the
+            // newer of the two. One whose typing the server has taken shows
+            // the answer, even with the cursor still in it: reset() after a save.
             component.onStateChange(() => {
-                if (el.ownerDocument?.activeElement === el) return;
+                const typing = el.ownerDocument?.activeElement === el
+                    && component.formState.touchedFields?.has(expression);
+
+                if (typing) return;
 
                 writeField(el, component.formState.values[expression]);
             }, signal);

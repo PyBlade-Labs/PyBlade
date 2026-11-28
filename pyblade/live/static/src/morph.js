@@ -59,6 +59,25 @@ export function ignoresAttributes(el) {
     return marked(el, 'ignore')?.includes('attrs') === true;
 }
 
+/** What a form field holds on the page rather than in its markup. */
+const HELD_BY_FIELD = new Set(['value', 'checked', 'selected']);
+
+/**
+ * Whether what a field holds is its pb:model binding's to say.
+ *
+ * The markup of a component never writes the value of a bound field, so the
+ * new markup always has none, and morphing would empty the field to match --
+ * on every keystroke of a pb:model.live field. The binding puts in what the
+ * property holds once the answer is in, and leaves alone what is being typed.
+ */
+export function heldByBinding(attributeName, el) {
+    if (!HELD_BY_FIELD.has(attributeName)) return false;
+
+    const field = el?.tagName === 'OPTION' ? el.closest?.('select') : el;
+
+    return marked(field, 'model') !== null;
+}
+
 /** How an element asks to be replaced outright, or null if it does not. */
 export function replacement(el) {
     const modifiers = marked(el, 'replace');
@@ -223,7 +242,7 @@ export function morphCallbacks({ isOwn = () => true } = {}) {
         },
 
         beforeAttributeUpdated(attributeName, element) {
-            return !ignoresAttributes(element);
+            return !ignoresAttributes(element) && !heldByBinding(attributeName, element);
         },
 
         // An element the new markup brings with it is animated in, if it asks
