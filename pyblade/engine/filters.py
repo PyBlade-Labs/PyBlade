@@ -24,9 +24,9 @@ def truncate(value, length):
 
 @filters.register()
 def excerpt(value, length, suffix: str = "..."):
-    if len(str(value)) <= int(length):
-        return str(value)
-    return str(value)[: int(length)].rsplit(" ", 1)[0] + suffix
+    if len(str(value)) > int(length):
+        return str(value)[: int(length)].rsplit(" ", 1)[0] + suffix
+    return str(value)
 
 
 @filters.register()
