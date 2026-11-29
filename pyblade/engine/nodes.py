@@ -1472,16 +1472,18 @@ class UrlNode(Node):
         to Django's reverse() function.
         """
 
-        # Evaluate the URL pattern
+        # The name of the route: a string, @url('home'), or an expression whose
+        # value is one, @url(item.route). Once evaluated it is the name, never
+        # looked up again: a variable that happens to be called like a route,
+        # such as `icons` beside @url('icons'), has nothing to do with it.
         try:
             url_pattern = self.eval(self.pattern_expr, context)
         except Exception:
-            url_pattern = None
+            # A bare word that is no variable, as in @url(home), is the name itself
+            url_pattern = self.pattern_expr
 
         if not isinstance(url_pattern, str):
             url_pattern = str(url_pattern)
-
-        url_pattern = context.get(url_pattern, url_pattern)
 
         # Evaluate positional arguments
         evaluated_positional = []
