@@ -1,0 +1,11 @@
+@props({"title": "", "description": "", "icon": "", "href": "", "actions": ""})
+{# PyBlade UI: Item, a row of a list: an icon, a title, a description and actions. https://ui.pyblade.com/components/item #}
+<div class="relative flex items-center gap-4 rounded-xl border border-base-300 p-4 @if(href) transition-colors hover:bg-base-content/4 @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(icon)<span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-base-content/6 [&_svg]:size-5"><pb-icon :name="icon" /></span>@endif
+  <div class="min-w-0 flex-1">
+    @if(href)<a href="{{ href }}" class="font-medium after:absolute after:inset-0 after:rounded-xl">{{ title }}</a>@else<p class="font-medium">{{ title }}</p>@endif
+    @if(description)<p class="mt-0.5 text-sm text-base-content/60">{{ description }}</p>@endif
+    {{ slot }}
+  </div>
+  @if(actions)<div class="relative z-10 flex shrink-0 items-center gap-2">{{ actions }}</div>@endif
+</div>

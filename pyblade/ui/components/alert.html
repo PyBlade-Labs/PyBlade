@@ -1,0 +1,9 @@
+@props({"variant": "info", "title": "", "icon": True})
+{# PyBlade UI: Alert. https://ui.pyblade.com/components/alert #}
+<div role="alert" class="relative flex w-full gap-3 rounded-xl border px-4 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 @if(variant == 'success') border-success/30 bg-success/8 [&>svg]:text-success @elif(variant == 'warning') border-warning/30 bg-warning/8 [&>svg]:text-warning @elif(variant == 'error') border-error/30 bg-error/8 [&>svg]:text-error @elif(variant == 'neutral') border-base-300 bg-base-200 @else border-info/30 bg-info/8 [&>svg]:text-info @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(icon)@if(variant == 'success')<pb-i:circle-check />@elif(variant == 'warning')<pb-i:triangle-alert />@elif(variant == 'error')<pb-i:circle-x />@else<pb-i:info />@endif@endif
+  <div class="min-w-0 flex-1 space-y-1">
+    @if(title)<p class="font-medium leading-5">{{ title }}</p>@endif
+    <div class="text-base-content/75 leading-relaxed">{{ slot }}</div>
+  </div>
+</div>

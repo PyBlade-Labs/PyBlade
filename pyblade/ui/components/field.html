@@ -1,0 +1,9 @@
+@props({"label": "", "for": "", "description": "", "error": ""})
+{# PyBlade UI: Field. A label, the control in the slot, a description and an error.
+   Pass the error of a form field to it, e.g. :error="form.email.errors.0".
+   https://ui.pyblade.com/components/field #}
+<div class="grid gap-2 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(label)<label @if(attributes.get('for'))for="{{ attributes.get('for') }}"@endif class="text-sm font-medium leading-none @if(error) text-error @endif">{{ label }}</label>@endif
+  {{ slot }}
+  @if(error)<p class="text-xs text-error">{{ error }}</p>@elif(description)<p class="text-xs text-base-content/60 leading-relaxed">{{ description }}</p>@endif
+</div>

@@ -1,0 +1,6 @@
+@props({"title": "", "open": False})
+{# PyBlade UI: Collapsible. Shows and hides what it holds. https://ui.pyblade.com/components/collapsible #}
+<details @if(open)open@endif class="group w-full {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-1 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">{{ title }}<span class="flex size-8 items-center justify-center rounded-lg transition-colors group-hover:bg-base-content/6"><pb-i:chevrons-up-down class="size-4" /></span></summary>
+  <div class="space-y-2 pt-1">{{ slot }}</div>
+</details>

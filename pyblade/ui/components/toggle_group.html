@@ -1,0 +1,13 @@
+@props({"name": "", "items": [], "value": "", "multiple": False, "variant": "default", "size": "md", "label": ""})
+{# PyBlade UI: Toggle group. Toggles of which one, or several with multiple, can be on.
+   items: a list of {"value", "label", "icon"}; label and icon are both optional, but one is needed.
+   https://ui.pyblade.com/components/toggle-group #}
+<div role="group" @if(label)aria-label="{{ label }}"@endif class="inline-flex items-center gap-1 rounded-lg @if(variant == 'outline') gap-0 [&>*]:rounded-none [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg [&>*:not(:first-child)]:-ml-px @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @for(item in items)
+  <label class="inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors hover:bg-base-content/6 has-checked:bg-base-content/10 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-primary [&_svg]:size-4 @if(size == 'sm') h-8 px-2.5 @elif(size == 'lg') h-11 px-4 @else h-10 px-3 @endif @if(variant == 'outline') border border-base-300 @endif" @if(not item.get('label'))aria-label="{{ item.get('value') }}"@endif>
+    <input @if(multiple)type="checkbox"@else type="radio"@endif class="sr-only" name="{{ name }}" value="{{ item.get('value') }}" @if(item.get('value') == value)checked@endif>
+    @if(item.get('icon'))<pb-icon :name="item.get('icon')" />@endif
+    @if(item.get('label'))<span>{{ item.get('label') }}</span>@endif
+  </label>
+  @endfor
+</div>

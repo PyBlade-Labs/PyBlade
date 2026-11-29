@@ -1,0 +1,17 @@
+@props({"id": "", "title": "", "description": "", "footer": "", "trigger": ""})
+{# PyBlade UI: Drawer, a panel that rises from the bottom of the screen, with a handle.
+   Opened and closed like the Dialog. https://ui.pyblade.com/components/drawer #}
+<div class="contents">
+  {{ trigger }}
+  <dialog id="{{ id }}" closedby="any" aria-labelledby="{{ id }}-title" class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none rounded-t-3xl border-t border-base-300 bg-base-200 p-0 text-base-content shadow-2xl backdrop:bg-black/50 not-open:hidden open:animate-[ui-from-bottom_.28s_ease-out] {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+    <div class="mx-auto mt-3 h-1.5 w-12 rounded-full bg-base-content/15" aria-hidden="true"></div>
+    <div class="mx-auto grid w-full max-w-md gap-4 p-6">
+      <div class="grid gap-1.5 text-center">
+        @if(title)<h2 id="{{ id }}-title" class="text-lg font-semibold leading-none">{{ title }}</h2>@endif
+        @if(description)<p class="text-sm text-base-content/60">{{ description }}</p>@endif
+      </div>
+      {{ slot }}
+      @if(footer)<div class="flex flex-col gap-2">{{ footer }}</div>@endif
+    </div>
+  </dialog>
+</div>

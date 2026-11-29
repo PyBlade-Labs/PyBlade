@@ -1,0 +1,4 @@
+@props({"orientation": "horizontal"})
+{# PyBlade UI: Resizable. Its first panel is resized from the handle at its corner, with CSS alone.
+   https://ui.pyblade.com/components/resizable #}
+<div class="flex overflow-hidden rounded-xl border border-base-300 @if(orientation == 'vertical') flex-col [&>*:first-child]:resize-y [&>*:first-child]:border-b @else [&>*:first-child]:resize-x [&>*:first-child]:border-r @endif [&>*:first-child]:overflow-auto [&>*:first-child]:border-base-300 [&>*:last-child]:flex-1 [&>*:last-child]:min-w-0 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

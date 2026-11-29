@@ -1,0 +1,15 @@
+@props({"id": "", "title": "", "description": "", "footer": "", "trigger": "", "side": "right"})
+{# PyBlade UI: Sheet, a dialog that slides in from a side of the screen: right, left, top or bottom.
+   Opened and closed like the Dialog, with commandfor and command. https://ui.pyblade.com/components/sheet #}
+<div class="contents">
+  {{ trigger }}
+  <dialog id="{{ id }}" closedby="any" aria-labelledby="{{ id }}-title" class="fixed m-0 flex max-h-none max-w-none flex-col gap-4 border-base-300 bg-base-200 p-6 text-base-content shadow-2xl backdrop:bg-black/50 not-open:hidden @if(side == 'left') inset-y-0 left-0 h-dvh w-[min(24rem,100%-3rem)] border-r open:animate-[ui-from-left_.25s_ease-out] @elif(side == 'top') inset-x-0 top-0 w-full border-b open:animate-[ui-from-top_.25s_ease-out] @elif(side == 'bottom') inset-x-0 top-auto bottom-0 w-full border-t open:animate-[ui-from-bottom_.25s_ease-out] @else inset-y-0 right-0 left-auto h-dvh w-[min(24rem,100%-3rem)] border-l open:animate-[ui-from-right_.25s_ease-out] @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+    <div class="grid gap-1.5 pr-8">
+      @if(title)<h2 id="{{ id }}-title" class="text-lg font-semibold leading-none">{{ title }}</h2>@endif
+      @if(description)<p class="text-sm text-base-content/60">{{ description }}</p>@endif
+    </div>
+    <div class="flex-1 overflow-y-auto">{{ slot }}</div>
+    @if(footer)<div class="flex flex-col gap-2">{{ footer }}</div>@endif
+    <button type="button" commandfor="{{ id }}" command="close" aria-label="Close" class="absolute right-4 top-4 flex size-8 cursor-pointer items-center justify-center rounded-lg text-base-content/60 transition-colors hover:bg-base-content/6 hover:text-base-content"><pb-i:x class="size-4" /></button>
+  </dialog>
+</div>

@@ -1,0 +1,9 @@
+@props({"href": "", "icon": "", "shortcut": "", "variant": "default"})
+{# PyBlade UI: an entry of a Dropdown menu: a link given href, a button otherwise. #}
+<div class="contents">
+@if(href)
+<a href="{{ href }}" class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors [&_svg]:size-4 [&_svg]:opacity-70 @if(variant == 'error') text-error hover:bg-error/10 @else hover:bg-base-content/6 @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>@if(icon)<pb-icon :name="icon" />@endif<span class="flex-1">{{ slot }}</span>@if(shortcut)<span class="text-xs tracking-widest text-base-content/50">{{ shortcut }}</span>@endif</a>
+@else
+<button type="button" class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors [&_svg]:size-4 [&_svg]:opacity-70 @if(variant == 'error') text-error hover:bg-error/10 @else hover:bg-base-content/6 @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>@if(icon)<pb-icon :name="icon" />@endif<span class="flex-1">{{ slot }}</span>@if(shortcut)<span class="text-xs tracking-widest text-base-content/50">{{ shortcut }}</span>@endif</button>
+@endif
+</div>

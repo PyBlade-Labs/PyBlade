@@ -1,0 +1,16 @@
+@props({"headers": [], "rows": [], "caption": "", "striped": False})
+{# PyBlade UI: Table. headers: a list of strings; rows: a list of lists, one cell each.
+   The slot, if any, is written after the rows: a <tfoot>, for instance.
+   https://ui.pyblade.com/components/table #}
+<div class="w-full overflow-x-auto rounded-xl border border-base-300 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <table class="w-full caption-bottom text-sm">
+    @if(caption)<caption class="border-t border-base-300 py-3 text-xs text-base-content/60">{{ caption }}</caption>@endif
+    <thead class="bg-base-200"><tr>@for(header in headers)<th scope="col" class="h-10 whitespace-nowrap px-4 text-left font-medium text-base-content/70">{{ header }}</th>@endfor</tr></thead>
+    <tbody>
+      @for(row in rows)
+      <tr class="border-t border-base-300 transition-colors hover:bg-base-content/3 @if(striped) even:bg-base-content/3 @endif">@for(cell in row)<td class="whitespace-nowrap px-4 py-3">{{ cell }}</td>@endfor</tr>
+      @endfor
+    </tbody>
+    {{ slot }}
+  </table>
+</div>

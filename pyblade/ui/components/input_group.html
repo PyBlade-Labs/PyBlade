@@ -1,0 +1,8 @@
+@props({"start": "", "end": ""})
+{# PyBlade UI: Input group. Text, an icon or a button before (start slot) or after (end slot) an input.
+   https://ui.pyblade.com/components/input-group #}
+<div class="flex h-10 w-full min-w-0 items-center rounded-lg border border-base-300 bg-base-100 text-sm shadow-xs transition-colors has-focus-visible:border-primary has-focus-visible:ring-3 has-focus-visible:ring-primary/20 has-aria-invalid:border-error [&_svg]:size-4 [&>input]:h-full [&>input]:min-w-0 [&>input]:flex-1 [&>input]:bg-transparent [&>input]:px-3 [&>input]:outline-none [&>input]:placeholder:text-base-content/40 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(start)<span class="flex shrink-0 items-center gap-1.5 pl-3 text-base-content/55">{{ start }}</span>@endif
+  {{ slot }}
+  @if(end)<span class="flex shrink-0 items-center gap-1.5 pr-1.5 text-base-content/55 [&>button]:h-7">{{ end }}</span>@endif
+</div>

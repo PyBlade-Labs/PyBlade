@@ -57,6 +57,12 @@ DEFAULTS = {
             "trust_forwarded": False,
         },
     },
+    "ui": {
+        "base": "zinc",
+        "color": "blue",
+        "radius": "0.625rem",
+        "theme": "static/css/theme.css",
+    },
     "i18n": {
         "locale": "en",
         "fallback_locale": "en",
@@ -77,6 +83,7 @@ PATH_KEYS = frozenset(
         "paths.root",
         "paths.stubs",
         "i18n.directory",
+        "ui.theme",
     }
 )
 
@@ -114,6 +121,7 @@ COMMENTS = {
     "paths": "Where its parts are, relative to this file.",
     "live_components": "Live components.flat puts each one's class and template in the same directory.",
     "live_components.throttle": "How much a single client may ask for. See the docs before relaxing these.",
+    "ui": "PyBlade UI: the theme its components are drawn with. Change it with pyblade ui:theme set.",
     "i18n": "Languages and translations.",
 }
 

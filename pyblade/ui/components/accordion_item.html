@@ -1,0 +1,6 @@
+@props({"title": "", "name": "", "open": False})
+{# PyBlade UI: one item of an Accordion. Items with the same name open one at a time. #}
+<details @if(name)name="{{ name }}"@endif @if(open)open@endif class="group {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium transition-colors hover:underline [&::-webkit-details-marker]:hidden">{{ title }}<pb-i:chevron-down class="size-4 shrink-0 text-base-content/60 transition-transform duration-200 group-open:rotate-180" /></summary>
+  <div class="pb-4 text-sm leading-relaxed text-base-content/75">{{ slot }}</div>
+</details>

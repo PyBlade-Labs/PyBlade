@@ -1,0 +1,22 @@
+<div class="inline-block w-fit rounded-xl border border-base-300 bg-base-200 p-3 text-sm">
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <button type="button" pb:click="previous" aria-label="Previous month" class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-base-300 transition-colors hover:bg-base-content/6"><pb-i:chevron-left class="size-4" /></button>
+    <p class="font-medium" aria-live="polite">{{ title }}</p>
+    <button type="button" pb:click="next" aria-label="Next month" class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-base-300 transition-colors hover:bg-base-content/6"><pb-i:chevron-right class="size-4" /></button>
+  </div>
+  <table class="border-collapse" role="grid" aria-label="{{ title }}">
+    <thead><tr>@for(name in weekdays)<th scope="col" class="size-9 text-center text-xs font-normal text-base-content/50">{{ name }}</th>@endfor</tr></thead>
+    <tbody>
+      @for(week in weeks)
+      <tr>
+        @for(day in week)
+        <td class="p-0 text-center">
+          <button type="button" pb:click="pick('{{ day.get('iso') }}')" aria-label="{{ day.get('iso') }}" @if(day.get('picked'))aria-pressed="true"@endif class="size-9 cursor-pointer rounded-lg text-sm transition-colors @if(day.get('picked')) bg-primary font-medium text-primary-content @elif(day.get('today')) bg-base-content/8 font-medium @elif(day.get('outside')) text-base-content/30 hover:bg-base-content/6 @else hover:bg-base-content/6 @endif">{{ day.get('day') }}</button>
+        </td>
+        @endfor
+      </tr>
+      @endfor
+    </tbody>
+  </table>
+</div>

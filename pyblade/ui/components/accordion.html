@@ -1,0 +1,4 @@
+@props({"name": "", "variant": "default"})
+{# PyBlade UI: Accordion. Fill it with <pb-ui.accordion-item>. Given a name, only one item is open at a time.
+   https://ui.pyblade.com/components/accordion #}
+<div class="w-full @if(variant == 'card') space-y-2 [&>details]:rounded-xl [&>details]:border [&>details]:border-base-300 [&>details]:px-4 @else divide-y divide-base-300 border-y border-base-300 @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

@@ -1,0 +1,5 @@
+@props({"variant": "default"})
+{# PyBlade UI: Tabs, with CSS alone. Fill it with <pb-ui.tab>, all with the same name:
+   they are radio buttons, so the tab picked is kept as the page goes.
+   https://ui.pyblade.com/components/tabs #}
+<div class="flex flex-wrap items-center @if(variant == 'line') gap-4 border-b border-base-300 [&_.ui-tab]:-mb-px [&_.ui-tab]:rounded-none [&_.ui-tab]:border-b-2 [&_.ui-tab]:border-transparent [&_.ui-tab]:px-1 [&_.ui-tab:checked]:border-primary [&_.ui-tab:checked]:bg-transparent [&_.ui-tab:checked]:shadow-none @else gap-1 [&>.contents>.ui-tab:first-of-type]:ml-0 @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

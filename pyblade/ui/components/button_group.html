@@ -1,0 +1,3 @@
+@props({"orientation": "horizontal"})
+{# PyBlade UI: Button group. Joins the buttons it holds. https://ui.pyblade.com/components/button-group #}
+<div role="group" class="inline-flex @if(orientation == 'vertical') flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none [&>*:not(:first-child)]:-mt-px @else [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*:not(:first-child)]:-ml-px @endif [&>*:focus-visible]:z-10 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

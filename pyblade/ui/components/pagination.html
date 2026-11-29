@@ -1,0 +1,16 @@
+@props({"page": 1, "pages": 1, "url": "?page="})
+{# PyBlade UI: Pagination. Links to url + the page number, e.g. ?page=3.
+   https://ui.pyblade.com/components/pagination #}
+<nav aria-label="Pagination" class="flex justify-center {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <ul class="flex items-center gap-1 text-sm">
+    <li>@if(page > 1)<a href="{{ url }}{{ page - 1 }}" class="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 transition-colors hover:bg-base-content/6"><pb-i:chevron-left class="size-4" />Previous</a>@else<span aria-disabled="true" class="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 opacity-40"><pb-i:chevron-left class="size-4" />Previous</span>@endif</li>
+    @for(number in range(1, pages + 1))
+    @if(number == 1 or number == pages or (number >= page - 1 and number <= page + 1))
+    <li><a href="{{ url }}{{ number }}" @if(number == page)aria-current="page"@endif class="inline-flex size-9 items-center justify-center rounded-lg transition-colors @if(number == page) border border-base-300 bg-base-100 font-medium @else hover:bg-base-content/6 @endif">{{ number }}</a></li>
+    @elif(number == page - 2 or number == page + 2)
+    <li aria-hidden="true" class="inline-flex size-9 items-center justify-center text-base-content/50"><pb-i:ellipsis class="size-4" /></li>
+    @endif
+    @endfor
+    <li>@if(page < pages)<a href="{{ url }}{{ page + 1 }}" class="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 transition-colors hover:bg-base-content/6">Next<pb-i:chevron-right class="size-4" /></a>@else<span aria-disabled="true" class="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 opacity-40">Next<pb-i:chevron-right class="size-4" /></span>@endif</li>
+  </ul>
+</nav>

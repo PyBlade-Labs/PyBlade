@@ -1,0 +1,6 @@
+@props({"name": "tabs", "label": "", "checked": False})
+{# PyBlade UI: one tab of Tabs: its label, and the panel in the slot. #}
+<div class="contents">
+  <input type="radio" name="{{ name }}" aria-label="{{ label }}" @if(checked)checked@endif class="ui-tab h-9 cursor-pointer appearance-none rounded-lg px-3 text-sm font-medium text-base-content/60 transition-colors before:content-[attr(aria-label)] hover:text-base-content checked:bg-base-200 checked:text-base-content checked:shadow-sm focus-visible:outline-2 focus-visible:outline-primary">
+  <div role="tabpanel" class="order-last hidden w-full pt-4 [input:checked+&]:block {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>
+</div>

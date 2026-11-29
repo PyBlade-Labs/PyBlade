@@ -1,0 +1,14 @@
+@props({"name": "", "items": [], "value": "", "orientation": "vertical", "label": ""})
+{# PyBlade UI: Radio group. items: a list of {"value", "label", "description"}.
+   https://ui.pyblade.com/components/radio-group #}
+<div role="radiogroup" @if(label)aria-label="{{ label }}"@endif class="flex gap-3 @if(orientation == 'horizontal') flex-row flex-wrap gap-5 @else flex-col @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @for(item in items)
+  <label class="flex cursor-pointer select-none items-start gap-2.5 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-50">
+    <input type="radio" name="{{ name }}" value="{{ item.get('value') }}" @if(item.get('value') == value)checked@endif @if(item.get('disabled'))disabled@endif class="mt-px grid size-4 shrink-0 cursor-pointer appearance-none place-content-center rounded-full border border-base-300 bg-base-100 shadow-xs transition-colors before:size-2 before:scale-0 before:rounded-full before:bg-primary before:transition-transform checked:border-primary checked:before:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+    <span class="grid gap-1">
+      <span class="leading-5">{{ item.get('label') }}</span>
+      @if(item.get('description'))<span class="text-xs text-base-content/60">{{ item.get('description') }}</span>@endif
+    </span>
+  </label>
+  @endfor
+</div>

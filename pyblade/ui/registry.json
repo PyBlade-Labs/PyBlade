@@ -1,0 +1,371 @@
+{
+  "button": {
+    "name": "Button",
+    "group": "Actions",
+    "description": "A button, in a variant and a size.",
+    "live": false,
+    "requires": []
+  },
+  "button-link": {
+    "name": "Button link",
+    "group": "Actions",
+    "description": "A link that looks like a button, for when it goes somewhere.",
+    "live": false,
+    "requires": []
+  },
+  "button-group": {
+    "name": "Button group",
+    "group": "Actions",
+    "description": "Joins buttons into one control.",
+    "live": false,
+    "requires": []
+  },
+  "toggle": {
+    "name": "Toggle",
+    "group": "Actions",
+    "description": "A button that is on or off, posted with its form as a checkbox.",
+    "live": false,
+    "requires": []
+  },
+  "toggle-group": {
+    "name": "Toggle group",
+    "group": "Actions",
+    "description": "Toggles of which one is on, or several with multiple.",
+    "live": false,
+    "requires": []
+  },
+  "dropdown-menu": {
+    "name": "Dropdown menu",
+    "group": "Actions",
+    "description": "A menu that opens under its button. It is a native popover: it closes on Escape or a click elsewhere, with no script.",
+    "live": false,
+    "requires": [
+      "dropdown-item",
+      "dropdown-label",
+      "separator"
+    ]
+  },
+  "input": {
+    "name": "Input",
+    "group": "Forms",
+    "description": "A text field. Every attribute goes on the <input>.",
+    "live": false,
+    "requires": []
+  },
+  "textarea": {
+    "name": "Textarea",
+    "group": "Forms",
+    "description": "A field for several lines of text. The slot is its initial text.",
+    "live": false,
+    "requires": []
+  },
+  "label": {
+    "name": "Label",
+    "group": "Forms",
+    "description": "The label of a field.",
+    "live": false,
+    "requires": []
+  },
+  "field": {
+    "name": "Field",
+    "group": "Forms",
+    "description": "A label, a control, and a description or an error under it.",
+    "live": false,
+    "requires": []
+  },
+  "input-group": {
+    "name": "Input group",
+    "group": "Forms",
+    "description": "Text, an icon or a button before or after an input.",
+    "live": false,
+    "requires": []
+  },
+  "select": {
+    "name": "Select",
+    "group": "Forms",
+    "description": "The browser's own select, styled.",
+    "live": false,
+    "requires": []
+  },
+  "combobox": {
+    "name": "Combobox",
+    "group": "Forms",
+    "description": "A select you can search. A live component: Python filters the options as you type.",
+    "live": true,
+    "requires": []
+  },
+  "checkbox": {
+    "name": "Checkbox",
+    "group": "Forms",
+    "description": "A checkbox. The slot is its label.",
+    "live": false,
+    "requires": []
+  },
+  "radio-group": {
+    "name": "Radio group",
+    "group": "Forms",
+    "description": "Radio buttons, one of which is picked.",
+    "live": false,
+    "requires": []
+  },
+  "switch": {
+    "name": "Switch",
+    "group": "Forms",
+    "description": "A checkbox that looks like a switch. The slot is its label.",
+    "live": false,
+    "requires": []
+  },
+  "slider": {
+    "name": "Slider",
+    "group": "Forms",
+    "description": "The browser's range input, styled.",
+    "live": false,
+    "requires": []
+  },
+  "calendar": {
+    "name": "Calendar",
+    "group": "Forms",
+    "description": "A month to pick a day from. A live component: Python turns the months and remembers the day.",
+    "live": true,
+    "requires": []
+  },
+  "table": {
+    "name": "Table",
+    "group": "Data",
+    "description": "A table of rows.",
+    "live": false,
+    "requires": []
+  },
+  "data-table": {
+    "name": "Data table",
+    "group": "Data",
+    "description": "Rows searched, sorted and paged by Python, as you type and click. A live component.",
+    "live": true,
+    "requires": []
+  },
+  "chart": {
+    "name": "Chart",
+    "group": "Data",
+    "description": "Bars, a line or an area, drawn as SVG by Python from your data. A live component.",
+    "live": true,
+    "requires": []
+  },
+  "card": {
+    "name": "Card",
+    "group": "Display",
+    "description": "A box for a piece of content, with a title and a footer.",
+    "live": false,
+    "requires": []
+  },
+  "badge": {
+    "name": "Badge",
+    "group": "Display",
+    "description": "A small label.",
+    "live": false,
+    "requires": []
+  },
+  "avatar": {
+    "name": "Avatar",
+    "group": "Display",
+    "description": "A picture of someone, with a fallback such as initials.",
+    "live": false,
+    "requires": []
+  },
+  "alert": {
+    "name": "Alert",
+    "group": "Display",
+    "description": "A message that stands out.",
+    "live": false,
+    "requires": []
+  },
+  "empty": {
+    "name": "Empty",
+    "group": "Display",
+    "description": "What a list says when there is nothing in it yet. The slot holds its actions.",
+    "live": false,
+    "requires": []
+  },
+  "item": {
+    "name": "Item",
+    "group": "Display",
+    "description": "A row of a list: an icon, a title, a description and actions.",
+    "live": false,
+    "requires": []
+  },
+  "kbd": {
+    "name": "Kbd",
+    "group": "Display",
+    "description": "A key of the keyboard.",
+    "live": false,
+    "requires": []
+  },
+  "spinner": {
+    "name": "Spinner",
+    "group": "Display",
+    "description": "Says something is loading.",
+    "live": false,
+    "requires": []
+  },
+  "separator": {
+    "name": "Separator",
+    "group": "Display",
+    "description": "A line between two things.",
+    "live": false,
+    "requires": []
+  },
+  "skeleton": {
+    "name": "Skeleton",
+    "group": "Display",
+    "description": "The shape of what is loading. Size it with classes.",
+    "live": false,
+    "requires": []
+  },
+  "progress": {
+    "name": "Progress",
+    "group": "Display",
+    "description": "How far along something is.",
+    "live": false,
+    "requires": []
+  },
+  "aspect-ratio": {
+    "name": "Aspect ratio",
+    "group": "Display",
+    "description": "Keeps what it holds, a picture or a video, in a ratio.",
+    "live": false,
+    "requires": []
+  },
+  "scroll-area": {
+    "name": "Scroll area",
+    "group": "Display",
+    "description": "An area that scrolls, with a thin scrollbar in the colours of the theme.",
+    "live": false,
+    "requires": []
+  },
+  "resizable": {
+    "name": "Resizable",
+    "group": "Display",
+    "description": "Two panels; the first is resized from the handle at its corner, with CSS alone.",
+    "live": false,
+    "requires": []
+  },
+  "breadcrumb": {
+    "name": "Breadcrumb",
+    "group": "Navigation",
+    "description": "Where the page is, among its parents.",
+    "live": false,
+    "requires": []
+  },
+  "pagination": {
+    "name": "Pagination",
+    "group": "Navigation",
+    "description": "Links to the pages of a list.",
+    "live": false,
+    "requires": []
+  },
+  "tabs": {
+    "name": "Tabs",
+    "group": "Navigation",
+    "description": "Panels, one shown at a time, with CSS alone: each tab is a radio button.",
+    "live": false,
+    "requires": [
+      "tab"
+    ]
+  },
+  "accordion": {
+    "name": "Accordion",
+    "group": "Navigation",
+    "description": "Sections that open and close, with <details>.",
+    "live": false,
+    "requires": [
+      "accordion-item"
+    ]
+  },
+  "collapsible": {
+    "name": "Collapsible",
+    "group": "Navigation",
+    "description": "Shows and hides what it holds.",
+    "live": false,
+    "requires": []
+  },
+  "carousel": {
+    "name": "Carousel",
+    "group": "Navigation",
+    "description": "Items that snap into place as they scroll, by swipe, wheel or keyboard.",
+    "live": false,
+    "requires": []
+  },
+  "dialog": {
+    "name": "Dialog",
+    "group": "Overlays",
+    "description": "A window over the page: the browser's own <dialog>, opened and closed by buttons, with no script.",
+    "live": false,
+    "requires": []
+  },
+  "sheet": {
+    "name": "Sheet",
+    "group": "Overlays",
+    "description": "A dialog that slides in from a side of the screen.",
+    "live": false,
+    "requires": []
+  },
+  "drawer": {
+    "name": "Drawer",
+    "group": "Overlays",
+    "description": "A panel that rises from the bottom of the screen.",
+    "live": false,
+    "requires": []
+  },
+  "popover": {
+    "name": "Popover",
+    "group": "Overlays",
+    "description": "Content that opens next to a button: the browser's own popover.",
+    "live": false,
+    "requires": []
+  },
+  "tooltip": {
+    "name": "Tooltip",
+    "group": "Overlays",
+    "description": "A hint on hover and keyboard focus, with CSS alone.",
+    "live": false,
+    "requires": []
+  },
+  "hover-card": {
+    "name": "Hover card",
+    "group": "Overlays",
+    "description": "A card that shows while a link is hovered or focused, with CSS alone.",
+    "live": false,
+    "requires": []
+  },
+  "dropdown-item": {
+    "name": "Dropdown item",
+    "group": "Actions",
+    "description": "An entry of a Dropdown menu.",
+    "live": false,
+    "requires": [],
+    "part_of": true
+  },
+  "dropdown-label": {
+    "name": "Dropdown label",
+    "group": "Actions",
+    "description": "A heading inside a Dropdown menu.",
+    "live": false,
+    "requires": [],
+    "part_of": true
+  },
+  "tab": {
+    "name": "Tab",
+    "group": "Navigation",
+    "description": "One tab of Tabs: its label and its panel.",
+    "live": false,
+    "requires": [],
+    "part_of": true
+  },
+  "accordion-item": {
+    "name": "Accordion item",
+    "group": "Navigation",
+    "description": "One item of an Accordion.",
+    "live": false,
+    "requires": [],
+    "part_of": true
+  }
+}

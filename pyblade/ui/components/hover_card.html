@@ -1,0 +1,7 @@
+@props({"trigger": "", "side": "bottom"})
+{# PyBlade UI: Hover card. A card that shows while its trigger is hovered or focused, with CSS alone.
+   https://ui.pyblade.com/components/hover-card #}
+<span class="group/hover relative inline-flex {{ attributes.get('class') }}">
+  {{ trigger }}
+  <span class="invisible absolute left-1/2 z-50 w-72 -translate-x-1/2 rounded-xl border border-base-300 bg-base-200 p-4 text-left text-sm text-base-content opacity-0 shadow-xl transition-[opacity,visibility] delay-150 duration-150 group-hover/hover:visible group-hover/hover:opacity-100 group-has-focus-visible/hover:visible group-has-focus-visible/hover:opacity-100 @if(side == 'top') bottom-full mb-2 @else top-full mt-2 @endif"{{ attributes.exclude('class') }}>{{ slot }}</span>
+</span>

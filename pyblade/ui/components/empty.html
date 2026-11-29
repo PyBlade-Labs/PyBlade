@@ -1,0 +1,11 @@
+@props({"icon": "inbox", "title": "", "description": ""})
+{# PyBlade UI: Empty, what a list says when there is nothing in it yet. The slot holds its actions.
+   https://ui.pyblade.com/components/empty #}
+<div class="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-base-300 px-6 py-12 text-center {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(icon)<span class="flex size-12 items-center justify-center rounded-xl bg-base-content/6 text-base-content/70"><pb-icon :name="icon" class="size-6" /></span>@endif
+  <div class="max-w-sm space-y-1.5">
+    @if(title)<p class="font-semibold">{{ title }}</p>@endif
+    @if(description)<p class="text-sm text-base-content/60 leading-relaxed">{{ description }}</p>@endif
+  </div>
+  @if(slot)<div class="flex flex-wrap items-center justify-center gap-2">{{ slot }}</div>@endif
+</div>

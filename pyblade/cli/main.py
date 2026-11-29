@@ -36,6 +36,7 @@ DEFAULT_COMMANDS = {
         "tailwind_config",
         "upgrade",
     ],
+    "PyBlade UI commands": ["ui_init", "ui_add", "ui_list", "ui_diff", "ui_theme"],
 }
 
 # Cache for commands

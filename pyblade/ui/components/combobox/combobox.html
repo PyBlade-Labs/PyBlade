@@ -1,0 +1,27 @@
+<div class="relative w-full max-w-xs">
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  <button type="button" pb:click="flip" aria-haspopup="listbox" aria-expanded="@if(open)true@else false@endif" class="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-base-300 bg-base-100 px-3 text-left text-sm shadow-xs transition-colors hover:bg-base-content/3 focus-visible:outline-2 focus-visible:outline-primary">
+    @if(picked)<span class="truncate">{{ picked }}</span>@else<span class="truncate text-base-content/45">{{ prompt }}</span>@endif
+    <pb-i:chevrons-up-down class="size-4 shrink-0 text-base-content/50" />
+  </button>
+  @if(open)
+  <div class="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-xl border border-base-300 bg-base-200 shadow-xl">
+    <div class="flex items-center gap-2 border-b border-base-300 px-3">
+      <pb-i:search class="size-4 shrink-0 text-base-content/45" />
+      <input type="text" pb:model.live="query" autofocus autocomplete="off" placeholder="{{ search_prompt }}" aria-label="{{ search_prompt }}" class="h-10 w-full bg-transparent text-sm outline-none placeholder:text-base-content/40">
+    </div>
+    <ul role="listbox" class="max-h-60 overflow-y-auto p-1 text-sm">
+      @for(item in shown)
+      <li role="option" aria-selected="@if(item.get('value') == value)true@else false@endif">
+        <button type="button" pb:click="pick({{ item.get('index') }})" class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-base-content/6">
+          <span class="truncate">{{ item.get('label') }}</span>
+          @if(item.get('value') == value)<pb-i:check class="size-4 shrink-0 text-primary" />@endif
+        </button>
+      </li>
+      @empty
+      <li class="px-2.5 py-6 text-center text-base-content/55">{{ empty }}</li>
+      @endfor
+    </ul>
+  </div>
+  @endif
+</div>

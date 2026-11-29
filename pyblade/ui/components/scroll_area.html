@@ -1,0 +1,3 @@
+{# PyBlade UI: Scroll area, with a thin scrollbar in the colours of the theme. Give it a height or a width.
+   https://ui.pyblade.com/components/scroll-area #}
+<div tabindex="0" class="overflow-auto rounded-xl border border-base-300 [scrollbar-width:thin] [scrollbar-color:var(--color-base-300)_transparent] focus-visible:outline-2 focus-visible:outline-primary {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

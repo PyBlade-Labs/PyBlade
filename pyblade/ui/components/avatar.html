@@ -1,0 +1,4 @@
+@props({"src": "", "alt": "", "fallback": "", "size": "md"})
+{# PyBlade UI: Avatar. The fallback, initials for instance, shows until the picture covers it.
+   https://ui.pyblade.com/components/avatar #}
+<span class="relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-base-content/10 font-medium text-base-content/80 @if(size == 'sm') size-8 text-xs @elif(size == 'lg') size-14 text-lg @else size-10 text-sm @endif {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ fallback }}@if(src)<img src="{{ src }}" alt="{{ alt }}" loading="lazy" class="absolute inset-0 size-full object-cover">@endif</span>

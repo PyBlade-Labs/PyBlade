@@ -1,0 +1,5 @@
+@props({"label": "Carousel"})
+{# PyBlade UI: Carousel. Its items snap into place as it scrolls, by swipe, wheel or keyboard,
+   with CSS alone. Give each item a width, such as basis-full or basis-1/3.
+   https://ui.pyblade.com/components/carousel #}
+<div role="region" aria-roledescription="carousel" aria-label="{{ label }}" tabindex="0" class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-base-300)_transparent] focus-visible:outline-2 focus-visible:outline-primary [&>*]:shrink-0 [&>*]:snap-start {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</div>

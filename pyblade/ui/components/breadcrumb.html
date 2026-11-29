@@ -1,0 +1,14 @@
+@props({"items": []})
+{# PyBlade UI: Breadcrumb. items: a list of {"label", "href"}; the last one is the current page.
+   https://ui.pyblade.com/components/breadcrumb #}
+<nav aria-label="Breadcrumb" class="{{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-base-content/60">
+    @for(item in items)
+    @if(loop.last)
+    <li><span aria-current="page" class="font-medium text-base-content">{{ item.get('label') }}</span></li>
+    @else
+    <li class="inline-flex items-center gap-1.5"><a href="{{ item.get('href') }}" class="transition-colors hover:text-base-content">{{ item.get('label') }}</a><pb-i:chevron-right class="size-3.5 opacity-60" /></li>
+    @endif
+    @endfor
+  </ol>
+</nav>

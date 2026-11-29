@@ -1,0 +1,16 @@
+@props({"title": "", "description": "", "action": "", "footer": ""})
+{# PyBlade UI: Card. A title and a description on top, the slot, and an optional
+   footer slot; an action slot sits at the top right. https://ui.pyblade.com/components/card #}
+<div class="flex flex-col gap-6 rounded-xl border border-base-300 bg-base-200 py-6 text-base-content shadow-sm {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  @if(title or description or action)
+  <div class="flex items-start gap-4 px-6">
+    <div class="min-w-0 flex-1 space-y-1.5">
+      @if(title)<h3 class="font-semibold leading-none">{{ title }}</h3>@endif
+      @if(description)<p class="text-sm text-base-content/60">{{ description }}</p>@endif
+    </div>
+    @if(action)<div class="shrink-0">{{ action }}</div>@endif
+  </div>
+  @endif
+  <div class="px-6">{{ slot }}</div>
+  @if(footer)<div class="flex items-center gap-2 px-6">{{ footer }}</div>@endif
+</div>

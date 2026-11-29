@@ -1,0 +1,9 @@
+@props({"id": "", "label": "Open", "variant": "outline", "align": "start"})
+{# PyBlade UI: Dropdown menu. A native popover: it opens under its button, and
+   closes on Escape or a click elsewhere, with no script of its own. Needs an id.
+   Fill it with <pb-ui.dropdown-item>, <pb-ui.dropdown-label> and <pb-ui.separator>.
+   https://ui.pyblade.com/components/dropdown-menu #}
+<div class="inline-block {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>
+  <button type="button" popovertarget="{{ id }}" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors [&_svg]:size-4 @if(variant == 'ghost') hover:bg-base-content/6 @elif(variant == 'primary') bg-primary text-primary-content hover:bg-primary/90 @else border border-base-300 bg-base-100 hover:bg-base-content/5 @endif">{{ label }}<pb-i:chevron-down class="opacity-60" /></button>
+  <div id="{{ id }}" popover class="m-0 mt-1.5 min-w-52 rounded-xl border border-base-300 bg-base-200 p-1 text-sm text-base-content shadow-xl [inset:auto] [position-try-fallbacks:flip-block,flip-inline] @if(align == 'end') [position-area:bottom_span-left] @else [position-area:bottom_span-right] @endif">{{ slot }}</div>
+</div>

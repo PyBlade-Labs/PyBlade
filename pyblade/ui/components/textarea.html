@@ -1,0 +1,3 @@
+@props({"rows": 4, "invalid": False})
+{# PyBlade UI: Textarea. The slot is its initial text. https://ui.pyblade.com/components/textarea #}
+<textarea rows="{{ rows }}" @if(invalid)aria-invalid="true"@endif class="flex w-full min-w-0 rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content shadow-xs transition-colors placeholder:text-base-content/40 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-error/20 {{ attributes.get('class') }}"{{ attributes.exclude('class') }}>{{ slot }}</textarea>

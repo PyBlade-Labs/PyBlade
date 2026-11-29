@@ -1,0 +1,28 @@
+<figure class="w-full">
+  @if(switchable)
+  <div class="mb-4 inline-flex rounded-lg border border-base-300 p-0.5 text-xs" role="group" aria-label="Kind of chart">
+    <button type="button" pb:click="show('bar')" aria-pressed="@if(kind == 'bar')true@else false@endif" class="h-7 cursor-pointer rounded-md px-2.5 transition-colors @if(kind == 'bar') bg-base-content/10 font-medium @else text-base-content/60 hover:text-base-content @endif">Bar</button>
+    <button type="button" pb:click="show('line')" aria-pressed="@if(kind == 'line')true@else false@endif" class="h-7 cursor-pointer rounded-md px-2.5 transition-colors @if(kind == 'line') bg-base-content/10 font-medium @else text-base-content/60 hover:text-base-content @endif">Line</button>
+    <button type="button" pb:click="show('area')" aria-pressed="@if(kind == 'area')true@else false@endif" class="h-7 cursor-pointer rounded-md px-2.5 transition-colors @if(kind == 'area') bg-base-content/10 font-medium @else text-base-content/60 hover:text-base-content @endif">Area</button>
+  </div>
+  @endif
+  <div class="relative border-b border-base-300" style="height: {{ height }}px" role="img" aria-label="{{ label }}">
+    <div class="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">@for(line in range(4))<span class="border-t border-dashed border-base-content/8"></span>@endfor</div>
+    @if(kind == 'bar')
+    <div class="relative flex h-full items-end gap-2">
+      @for(bar in bars)
+      <div class="group relative flex h-full flex-1 flex-col justify-end">
+        <span class="pointer-events-none absolute left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral px-2 py-1 text-xs text-neutral-content opacity-0 transition-opacity group-hover:opacity-100" style="bottom: {{ bar.get('percent') }}%">{{ bar.get('value') }}</span>
+        <div class="rounded-t-md bg-primary/75 transition-colors group-hover:bg-primary" style="height: {{ bar.get('percent') }}%"></div>
+      </div>
+      @endfor
+    </div>
+    @else
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="relative size-full overflow-visible text-primary" aria-hidden="true">
+      @if(kind == 'area')<polygon points="{{ area }}" fill="currentColor" fill-opacity=".16" />@endif
+      <polyline points="{{ points }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    </svg>
+    @endif
+  </div>
+  <figcaption class="mt-2 flex gap-2">@for(bar in bars)<span class="flex-1 truncate text-center text-xs text-base-content/60">{{ bar.get('label') }}</span>@endfor</figcaption>
+</figure>
